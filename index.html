@@ -1,293 +1,144 @@
-
 <!DOCTYPE html>
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>My Telegram</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KUERTOV MASSANGER</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#edf2f7;color:#202b38}
-button,input{font:inherit}
-button{border:0;border-radius:10px;padding:12px 16px;background:#2481cc;color:white;cursor:pointer}
-button:hover{filter:brightness(.94)}
-input{padding:13px;border:1px solid #d5dce5;border-radius:10px;width:100%;outline:none}
-input:focus{border-color:#2481cc}
-header{height:64px;background:#2481cc;color:white;display:flex;align-items:center;justify-content:space-between;padding:0 18px}
-header h1{font-size:21px;margin:0}
-.actions{display:flex;gap:8px}
-.secondary{background:#64748b}
-#auth{max-width:420px;margin:45px auto;background:white;padding:25px;border-radius:17px;box-shadow:0 5px 25px #0001}
-#auth h2{margin-top:0}
-#auth input{margin:7px 0}
-#auth button{margin-top:8px}
-#authStatus{color:#d33;font-size:13px;min-height:18px}
-#app{height:calc(100vh - 64px);display:flex;padding:12px;gap:12px}
-.sidebar{width:300px;min-width:220px;display:flex;flex-direction:column;gap:10px}
-.profile{background:white;border-radius:12px;padding:14px}
-.chatlist{background:white;border-radius:12px;overflow:auto;flex:1}
-.chat{padding:15px;border-bottom:1px solid #e8edf2;cursor:pointer;overflow-wrap:anywhere}
-.chat:hover,.chat.active{background:#dceeff}
-.chat small{display:block;color:#738092;margin-top:5px}
-.conversation{background:white;border-radius:12px;flex:1;min-width:0;display:flex;flex-direction:column;overflow:hidden}
-.chatheader{padding:17px;border-bottom:1px solid #e5e9ef;font-weight:bold}
-.messages{flex:1;overflow:auto;padding:15px}
-.message{background:#e5f2ff;color:#203040;border-radius:13px;padding:11px 13px;margin:8px 0;max-width:85%;overflow-wrap:anywhere}
-.sender{font-size:12px;color:#1674b9;font-weight:bold;margin-bottom:5px}
-.time{font-size:10px;color:#718096;margin-top:6px}
-.composer{display:flex;gap:8px;padding:12px;border-top:1px solid #e5e9ef}
-.composer input{flex:1;min-width:0}
-.hidden{display:none!important}
-body.dark{background:#151b25;color:#f1f5f9}
-body.dark #auth,body.dark .profile,body.dark .chatlist,body.dark .conversation{background:#232d3b;color:white}
-body.dark input{background:#17212d;color:white;border-color:#485568}
-body.dark .chat{border-color:#354052}
-body.dark .chat:hover,body.dark .chat.active{background:#34475d;color:white}
-body.dark .chatheader,body.dark .composer{border-color:#354052}
-@media(max-width:650px){
-#app{padding:6px;gap:6px}
-.sidebar{width:115px;min-width:105px}
-.profile{font-size:12px;padding:9px}
-.chat{font-size:12px;padding:11px 6px}
-.chat small{display:none}
-.chatheader{padding:12px;font-size:14px}
-.composer{padding:7px}
-.composer button{padding:10px}
-}
+body{margin:0;font-family:Arial,sans-serif;background:#f2f5f9;color:#17212b}
+header{height:65px;background:#2481cc;color:white;display:flex;align-items:center;padding:0 18px;gap:13px;font-size:20px;font-weight:bold}
+.logo{width:38px;height:38px;border-radius:13px;background:white;color:#2481cc;display:grid;place-items:center}
+main{max-width:650px;margin:auto;background:white;min-height:calc(100vh - 130px)}
+.page{display:none;padding:18px}
+.page.active{display:block}
+.search{width:100%;padding:14px;border:0;border-radius:13px;background:#f0f3f7;font-size:15px;margin:12px 0}
+.chat{display:flex;align-items:center;padding:14px 5px;border-bottom:1px solid #edf0f3;gap:13px;cursor:pointer}
+.avatar{width:49px;height:49px;border-radius:50%;background:#2481cc;color:white;display:grid;place-items:center;font-weight:bold;font-size:19px;flex-shrink:0}
+.chat-info{flex:1;min-width:0}
+.chat-info b{display:block;margin-bottom:5px}
+.muted{color:#82909d;font-size:13px}
+nav{position:fixed;bottom:0;left:0;right:0;height:65px;background:white;border-top:1px solid #e7ebef;display:flex;justify-content:space-around;align-items:center}
+nav button{border:0;background:none;color:#75818d;font-size:12px;display:grid;gap:4px;justify-items:center}
+nav button span{font-size:21px}
+nav button.selected{color:#2481cc}
+button.primary{background:#2481cc;color:white;border:0;border-radius:12px;padding:13px 17px;font-size:15px}
+input,textarea{font:inherit}
+.field{width:100%;padding:13px;border:1px solid #dce2e8;border-radius:11px;margin:8px 0 16px}
+.message{background:#e8f3fc;padding:12px 15px;border-radius:15px;margin:12px 0;max-width:85%}
+.message.mine{background:#d4f4d0;margin-left:auto}
+.topline{display:flex;align-items:center;gap:12px;margin-bottom:20px}
+.back{border:0;background:none;font-size:23px;color:#2481cc}
+.setting{padding:17px 5px;border-bottom:1px solid #edf0f3}
+.dark{background:#17212b;color:#fff}
+.dark main,.dark nav{background:#202d3a}
+.dark .search{background:#334454;color:white}
+.dark .setting,.dark .chat{border-color:#344454}
+.dark .muted{color:#a5b3c0}
 </style>
 </head>
 <body>
-<header>
-<h1>✈ My Telegram</h1>
-<div class="actions">
-<button class="secondary" id="theme">🌙</button>
-<button class="secondary hidden" id="logout">Выйти</button>
+<header><div class="logo">K</div> KUERTOV MASSANGER</header>
+<main>
+<section id="chats" class="page active">
+<h2>Сообщения</h2>
+<input class="search" placeholder="⌕ Поиск чатов..." oninput="searchChats(this.value)">
+<div id="chatList">
+<div class="chat" onclick="openChat('KUERTOV TEAM')">
+<div class="avatar">K</div><div class="chat-info"><b>KUERTOV TEAM</b><span class="muted">Добро пожаловать!</span></div>
 </div>
-</header>
-
-<section id="auth">
-<h2 id="authTitle">Вход в My Telegram</h2>
-<input id="name" class="hidden" placeholder="Имя пользователя" maxlength="30">
-<input id="email" type="email" placeholder="Электронная почта">
-<input id="password" type="password" placeholder="Пароль">
-<button id="authButton" style="width:100%">Войти</button>
-<p id="switchText">Нет аккаунта?</p>
-<button id="switch" class="secondary" style="width:100%">Регистрация</button>
-<p id="authStatus"></p>
+<div class="chat" onclick="openChat('Избранное')">
+<div class="avatar">★</div><div class="chat-info"><b>Избранное</b><span class="muted">Личные заметки</span></div>
+</div>
+</div>
+<br><button class="primary" onclick="newChat()">＋ Новый чат</button>
 </section>
 
-<main id="app" class="hidden">
-<aside class="sidebar">
-<div class="profile" id="profile">Мой профиль</div>
-<input id="search" placeholder="🔎 Поиск чатов">
-<button id="create">＋ Создать чат</button>
-<div class="chatlist" id="chatlist"></div>
-</aside>
-<section class="conversation">
-<div class="chatheader" id="chatTitle">Выбери чат</div>
-<div class="messages" id="messages">Добро пожаловать в My Telegram!</div>
-<form class="composer" id="composer">
-<input id="message" placeholder="Написать сообщение..." maxlength="2000" disabled>
-<button id="send" disabled>➤</button>
-</form>
+<section id="contacts" class="page">
+<h2>Контакты</h2>
+<input class="search" placeholder="Найти пользователя">
+<p class="muted">Здесь появятся пользователи KUERTOV MASSANGER.</p>
+</section>
+
+<section id="gifts" class="page">
+<h2>Подарки</h2>
+<div class="setting">🎁 Коллекционные подарки</div>
+<div class="setting">⭐ Мои Stars: <b>0</b></div>
+<div class="setting">✨ Украшения профиля</div>
+<p class="muted">Пока это демонстрационный раздел. Реальные переводы Stars подключим отдельно.</p>
+</section>
+
+<section id="profile" class="page">
+<h2>Мой профиль</h2>
+<div class="avatar" style="width:85px;height:85px;font-size:30px">K</div>
+<h3>KUERTOV USER</h3>
+<p class="muted">Пользователь KUERTOV MASSANGER</p>
+<div class="setting">🖼️ Аватар профиля</div>
+<div class="setting">✏️ Изменить описание</div>
+<div class="setting">💎 Украшения профиля</div>
+</section>
+
+<section id="settings" class="page">
+<h2>Настройки</h2>
+<div class="setting" onclick="toggleDark()">🌙 Переключить тему</div>
+<div class="setting">🔔 Уведомления</div>
+<div class="setting">🔒 Конфиденциальность</div>
+<div class="setting">ℹ️ О приложении</div>
+</section>
+
+<section id="conversation" class="page">
+<div class="topline"><button class="back" onclick="showPage('chats')">‹</button><b id="chatTitle">Чат</b></div>
+<div id="messages"><div class="message">Добро пожаловать в KUERTOV MASSANGER!</div></div>
+<div style="position:sticky;bottom:70px;background:white;padding-top:15px;display:flex;gap:7px">
+<input id="messageInput" class="field" placeholder="Сообщение..." style="margin:0">
+<button class="primary" onclick="sendMessage()">➤</button>
+</div>
 </section>
 </main>
-
-<script type="module">
-import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import {
- getAuth,createUserWithEmailAndPassword,signInWithEmailAndPassword,
- onAuthStateChanged,updateProfile,signOut
-} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import {
- getFirestore,collection,addDoc,query,orderBy,onSnapshot,serverTimestamp
-} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-
-const firebaseConfig={
- apiKey:"AIzaSyC6FNk6bEH3PV0HSh_fZpllnd5hui5uTi4",
- authDomain:"my-telegram-4f3ce.firebaseapp.com",
- projectId:"my-telegram-4f3ce",
- storageBucket:"my-telegram-4f3ce.firebasestorage.app",
- messagingSenderId:"616359584575",
- appId:"1:616359584575:web:ac0960639df22ca029698a"
-};
-
-const appFirebase=initializeApp(firebaseConfig);
-const auth=getAuth(appFirebase);
-const db=getFirestore(appFirebase);
-const el=id=>document.getElementById(id);
-
-let registering=false;
-let user=null;
-let activeChat=null;
-let unsubscribeChats=null;
-let unsubscribeMessages=null;
-let chats=[];
-
-function error(text){el("authStatus").textContent=text;}
-
-el("switch").onclick=()=>{
- registering=!registering;
- el("name").classList.toggle("hidden",!registering);
- el("authTitle").textContent=registering?"Создание аккаунта":"Вход в My Telegram";
- el("authButton").textContent=registering?"Зарегистрироваться":"Войти";
- el("switchText").textContent=registering?"Уже есть аккаунт?":"Нет аккаунта?";
- el("switch").textContent=registering?"Войти":"Регистрация";
- error("");
-};
-
-el("authButton").onclick=async()=>{
- const email=el("email").value.trim();
- const password=el("password").value;
- const name=el("name").value.trim();
- if(!email||!password)return error("Заполни почту и пароль.");
- if(password.length<6)return error("Пароль должен быть не короче 6 символов.");
- if(registering&&!name)return error("Напиши имя пользователя.");
-
- el("authButton").disabled=true;
- error("");
- try{
-  if(registering){
-   const result=await createUserWithEmailAndPassword(auth,email,password);
-   await updateProfile(result.user,{displayName:name});
-  }else{
-   await signInWithEmailAndPassword(auth,email,password);
-  }
- }catch(e){
-  const messages={
-   "auth/invalid-email":"Неверный адрес почты.",
-   "auth/email-already-in-use":"Такая почта уже зарегистрирована.",
-   "auth/weak-password":"Слишком простой пароль.",
-   "auth/invalid-credential":"Неверная почта или пароль.",
-   "auth/network-request-failed":"Проверь интернет."
-  };
-  error(messages[e.code]||e.message);
- }finally{
-  el("authButton").disabled=false;
- }
-};
-
-el("logout").onclick=()=>signOut(auth);
-
-onAuthStateChanged(auth,async current=>{
- user=current;
- el("auth").classList.toggle("hidden",!!user);
- el("app").classList.toggle("hidden",!user);
- el("logout").classList.toggle("hidden",!user);
-
- if(!user){
-  if(unsubscribeChats)unsubscribeChats();
-  if(unsubscribeMessages)unsubscribeMessages();
-  unsubscribeChats=null;
-  unsubscribeMessages=null;
-  activeChat=null;
-  return;
- }
-
- el("profile").textContent="👤 "+(user.displayName||"Пользователь");
- loadChats();
+<nav>
+<button class="selected" onclick="showPage('chats',this)"><span>☏</span>Чаты</button>
+<button onclick="showPage('contacts',this)"><span>♙</span>Контакты</button>
+<button onclick="showPage('gifts',this)"><span>🎁</span>Подарки</button>
+<button onclick="showPage('profile',this)"><span>●</span>Профиль</button>
+<button onclick="showPage('settings',this)"><span>⚙</span>Настройки</button>
+</nav>
+<script>
+function showPage(id,btn){
+document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+document.getElementById(id).classList.add('active');
+document.querySelectorAll('nav button').forEach(b=>b.classList.remove('selected'));
+if(btn)btn.classList.add('selected');
+}
+function openChat(name){
+document.getElementById('chatTitle').textContent=name;
+showPage('conversation');
+}
+function newChat(){
+let name=prompt('Название нового чата:');
+if(!name)return;
+let div=document.createElement('div');
+div.className='chat';
+div.onclick=()=>openChat(name);
+div.innerHTML='<div class="avatar">K</div><div class="chat-info"><b></b><span class="muted">Новый чат</span></div>';
+div.querySelector('b').textContent=name;
+document.getElementById('chatList').appendChild(div);
+}
+function sendMessage(){
+let input=document.getElementById('messageInput');
+let value=input.value.trim();
+if(!value)return;
+let div=document.createElement('div');
+div.className='message mine';
+div.textContent=value;
+document.getElementById('messages').appendChild(div);
+input.value='';
+}
+function searchChats(value){
+document.querySelectorAll('#chatList .chat').forEach(c=>{
+c.style.display=c.innerText.toLowerCase().includes(value.toLowerCase())?'flex':'none';
 });
-
-function loadChats(){
- if(unsubscribeChats)unsubscribeChats();
- const q=query(collection(db,"chats"),orderBy("createdAt","desc"));
- unsubscribeChats=onSnapshot(q,snapshot=>{
-  chats=snapshot.docs.map(d=>({id:d.id,...d.data()}));
-  drawChats();
- },e=>error("Ошибка чатов: "+e.message));
 }
-
-function drawChats(){
- const search=el("search").value.toLowerCase();
- el("chatlist").innerHTML="";
- chats.filter(c=>(c.title||"").toLowerCase().includes(search)).forEach(c=>{
-  const div=document.createElement("div");
-  div.className="chat"+(activeChat===c.id?" active":"");
-  const title=document.createElement("strong");
-  title.textContent="💬 "+c.title;
-  const small=document.createElement("small");
-  small.textContent="Общий чат";
-  div.append(title,small);
-  div.onclick=()=>openChat(c);
-  el("chatlist").append(div);
- });
-}
-
-el("search").oninput=drawChats;
-
-el("create").onclick=async()=>{
- const title=prompt("Название нового чата:");
- if(!title||!title.trim())return;
- try{
-  const result=await addDoc(collection(db,"chats"),{
-   title:title.trim().slice(0,50),
-   createdBy:user.uid,
-   createdAt:serverTimestamp()
-  });
-  openChat({id:result.id,title:title.trim()});
- }catch(e){alert("Не удалось создать чат: "+e.message);}
-};
-
-function openChat(chat){
- activeChat=chat.id;
- el("chatTitle").textContent=chat.title;
- el("message").disabled=false;
- el("send").disabled=false;
- drawChats();
-
- if(unsubscribeMessages)unsubscribeMessages();
- el("messages").innerHTML="Загрузка...";
- const q=query(collection(db,"chats",chat.id,"messages"),orderBy("createdAt","asc"));
- unsubscribeMessages=onSnapshot(q,snapshot=>{
-  el("messages").innerHTML="";
-  snapshot.forEach(doc=>{
-   const data=doc.data();
-   const box=document.createElement("div");
-   box.className="message";
-   const sender=document.createElement("div");
-   sender.className="sender";
-   sender.textContent=data.senderName||"Пользователь";
-   const body=document.createElement("div");
-   body.textContent=data.text||"";
-   const time=document.createElement("div");
-   time.className="time";
-   time.textContent=data.createdAt?.toDate?data.createdAt.toDate().toLocaleString():"Только что";
-   box.append(sender,body,time);
-   el("messages").append(box);
-  });
-  el("messages").scrollTop=el("messages").scrollHeight;
- },e=>alert("Ошибка сообщений: "+e.message));
-}
-
-el("composer").onsubmit=async event=>{
- event.preventDefault();
- const text=el("message").value.trim();
- if(!text||!activeChat)return;
- el("send").disabled=true;
- try{
-  await addDoc(collection(db,"chats",activeChat,"messages"),{
-   text,
-   senderId:user.uid,
-   senderName:user.displayName||"Пользователь",
-   createdAt:serverTimestamp()
-  });
-  el("message").value="";
- }catch(e){alert("Ошибка отправки: "+e.message);}
- finally{el("send").disabled=false;}
-};
-
-el("theme").onclick=()=>{
- document.body.classList.toggle("dark");
- const dark=document.body.classList.contains("dark");
- localStorage.setItem("myTelegramTheme",dark?"dark":"light");
- el("theme").textContent=dark?"☀️":"🌙";
-};
-
-if(localStorage.getItem("myTelegramTheme")==="dark"){
- document.body.classList.add("dark");
- el("theme").textContent="☀️";
-}
+function toggleDark(){document.body.classList.toggle('dark')}
 </script>
 </body>
 </html>
-```
