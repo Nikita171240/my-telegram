@@ -1,169 +1,145 @@
+
 <!DOCTYPE html>
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>My Messenger</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Telegram</title>
 <style>
-* { box-sizing: border-box; }
-body {
-  margin: 0;
-  font-family: Arial, sans-serif;
-  background: #e8edf3;
-}
-header {
-  background: #2787d9;
-  color: white;
-  padding: 20px;
-  font-size: 23px;
-  font-weight: bold;
-}
-.search {
-  padding: 12px;
-  background: white;
-}
-input {
-  width: 100%;
-  padding: 13px;
-  border: 1px solid #ddd;
-  border-radius: 12px;
-  font-size: 16px;
-}
-.chat {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 16px;
-  background: white;
-  border-bottom: 1px solid #eee;
-  cursor: pointer;
-}
-.avatar {
-  width: 50px;
-  height: 50px;
-  border-radius: 50%;
-  background: #2787d9;
-  color: white;
-  display: grid;
-  place-items: center;
-  font-size: 20px;
-}
-.name { font-weight: bold; }
-.preview { color: #777; margin-top: 5px; }
-#messages { padding: 15px; }
-.bubble {
-  background: white;
-  padding: 12px;
-  border-radius: 14px;
-  margin: 10px 0;
-  max-width: 80%;
-}
-.mine {
-  background: #c8edff;
-  margin-left: auto;
-}
-#composer {
-  display: flex;
-  gap: 8px;
-  padding: 10px;
-  background: white;
-  position: fixed;
-  bottom: 0;
-  width: 100%;
-}
-button {
-  background: #2787d9;
-  color: white;
-  border: none;
-  border-radius: 10px;
-  padding: 12px;
-}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial;background:#edf3f8;color:#222}
+header{background:#248bd2;color:white;padding:18px;font-size:23px;font-weight:bold}
+.top{display:flex;justify-content:space-between;align-items:center}
+button{border:0;border-radius:12px;padding:12px;background:#248bd2;color:white;font-size:16px}
+.search{padding:12px}
+input{padding:13px;border:1px solid #ddd;border-radius:12px;font-size:16px;width:100%}
+.chat{display:flex;align-items:center;padding:14px;background:white;border-bottom:1px solid #eee;gap:12px}
+.avatar{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:#70b9ee;color:white;font-size:23px}
+.info{flex:1}
+.name{font-weight:bold;font-size:17px}
+.preview{color:#777;margin-top:6px}
+#messages{padding:15px 12px 80px}
+.bubble{padding:12px;background:white;border-radius:15px;margin:10px 0;width:fit-content;max-width:85%}
+.mine{background:#c9ecff;margin-left:auto}
+#composer{position:fixed;bottom:0;background:white;width:100%;padding:10px;display:flex;gap:8px}
+#composer input{flex:1}
+.dark{background:#17212b;color:white}
+.dark .chat,.dark #composer,.dark .bubble{background:#253442;color:white}
+.dark .preview{color:#bbb}
+.dark input{background:#253442;color:white}
 </style>
 </head>
 <body>
+<header>
+<div class="top">
+<span id="heading">✈ My Telegram</span>
+<button onclick="toggleTheme()">🌙</button>
+</div>
+</header>
 
-<header>✈ My Messenger</header>
-
+<div id="home">
 <div class="search">
-<input id="search" placeholder="🔍 Поиск чатов..."
-oninput="filterChats()">
+<input id="search" placeholder="🔍 Поиск чатов" oninput="filterChats()">
 </div>
-
-<div id="chats">
-<div class="chat" onclick="openChat('Александр')">
-<div class="avatar">А</div>
-<div>
-<div class="name">Александр</div>
-<div class="preview">Привет! Как дела?</div>
-</div>
-</div>
-
-<div class="chat" onclick="openChat('Мария')">
-<div class="avatar">М</div>
-<div>
-<div class="name">Мария</div>
-<div class="preview">Увидимся завтра!</div>
-</div>
-</div>
-
-<div class="chat" onclick="openChat('Друзья')">
-<div class="avatar">Д</div>
-<div>
-<div class="name">Друзья</div>
-<div class="preview">Общий чат</div>
-</div>
+<div id="chats"></div>
+<div style="padding:15px">
+<button onclick="newChat()">➕ Новый чат</button>
 </div>
 </div>
 
 <div id="messages" style="display:none"></div>
-
 <div id="composer" style="display:none">
-<input id="message" placeholder="Сообщение..."
-onkeydown="if(event.key==='Enter')sendMessage()">
+<input id="message" placeholder="Сообщение..." onkeydown="if(event.key==='Enter')sendMessage()">
 <button onclick="sendMessage()">➤</button>
 </div>
 
 <script>
-let currentChat = "";
+let chats=[
+{name:"Александр",avatar:"А",messages:["Привет! Как дела?"]},
+{name:"Мария",avatar:"М",messages:["Увидимся завтра!"]},
+{name:"Друзья",avatar:"Д",messages:["Добро пожаловать в общий чат!"]}
+];
+let current=-1;
 
-function openChat(name) {
- currentChat = name;
- document.getElementById("chats").style.display="none";
- document.querySelector(".search").style.display="none";
- document.getElementById("messages").style.display="block";
- document.getElementById("composer").style.display="flex";
- document.querySelector("header").innerText="← "+name;
- document.querySelector("header").onclick=back;
- document.getElementById("messages").innerHTML=
- '<div class="bubble">Привет! Это демонстрационный чат.</div>';
+function save(){
+localStorage.setItem("myTelegramChats",JSON.stringify(chats));
 }
-
-function back() {
- document.getElementById("chats").style.display="block";
- document.querySelector(".search").style.display="block";
- document.getElementById("messages").style.display="none";
- document.getElementById("composer").style.display="none";
- document.querySelector("header").innerText="✈ My Messenger";
- document.querySelector("header").onclick=null;
+function load(){
+try{
+let data=localStorage.getItem("myTelegramChats");
+if(data)chats=JSON.parse(data);
+}catch(e){}
 }
-
-function sendMessage() {
- let input=document.getElementById("message");
- if(!input.value.trim()) return;
- let bubble=document.createElement("div");
- bubble.className="bubble mine";
- bubble.textContent=input.value;
- document.getElementById("messages").appendChild(bubble);
- input.value="";
+function draw(){
+let list=document.getElementById("chats");
+list.innerHTML="";
+chats.forEach((c,i)=>{
+let div=document.createElement("div");
+div.className="chat";
+div.innerHTML='<div class="avatar">'+c.avatar+'</div><div class="info"><div class="name"></div><div class="preview"></div></div>';
+div.querySelector(".name").textContent=c.name;
+div.querySelector(".preview").textContent=c.messages.at(-1)||"Нет сообщений";
+div.onclick=()=>openChat(i);
+list.appendChild(div);
+});
 }
-
-function filterChats() {
- let value=document.getElementById("search").value.toLowerCase();
- document.querySelectorAll(".chat").forEach(chat=>{
- chat.style.display=chat.innerText.toLowerCase().includes(value)
- ? "flex":"none";
- });
+function openChat(i){
+current=i;
+document.getElementById("home").style.display="none";
+document.getElementById("messages").style.display="block";
+document.getElementById("composer").style.display="flex";
+document.getElementById("heading").textContent="← "+chats[i].name;
+document.getElementById("heading").onclick=back;
+drawMessages();
 }
+function drawMessages(){
+let area=document.getElementById("messages");
+area.innerHTML="";
+chats[current].messages.forEach(m=>{
+let div=document.createElement("div");
+div.className="bubble mine";
+div.textContent=m;
+area.appendChild(div);
+});
+}
+function back(){
+document.getElementById("home").style.display="block";
+document.getElementById("messages").style.display="none";
+document.getElementById("composer").style.display="none";
+document.getElementById("heading").textContent="✈ My Telegram";
+document.getElementById("heading").onclick=null;
+draw();
+}
+function sendMessage(){
+let input=document.getElementById("message");
+let value=input.value.trim();
+if(!value)return;
+chats[current].messages.push(value);
+save();
+input.value="";
+drawMessages();
+}
+function newChat(){
+let name=prompt("Имя нового чата:");
+if(!name||!name.trim())return;
+name=name.trim();
+chats.push({name:name,avatar:name[0].toUpperCase(),messages:[]});
+save();
+draw();
+}
+function filterChats(){
+let value=document.getElementById("search").value.toLowerCase();
+document.querySelectorAll(".chat").forEach((el,i)=>{
+el.style.display=chats[i].name.toLowerCase().includes(value)?"flex":"none";
+});
+}
+function toggleTheme(){
+document.body.classList.toggle("dark");
+localStorage.setItem("myTelegramDark",document.body.classList.contains("dark")?"1":"0");
+}
+load();
+if(localStorage.getItem("myTelegramDark")==="1")document.body.classList.add("dark");
+draw();
 </script>
 </body>
 </html>
